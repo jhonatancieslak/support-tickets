@@ -1,3 +1,16 @@
+import { randomUUID } from "node:crypto"
+
 export function create({ request, response }) {
-    return response.end("Teste Ok!")
+    const { equipament, description, user_name } = request.body
+
+    const ticket = {
+        id: randomUUID(),
+        equipament,
+        description,
+        user_name,
+        status: "open",
+        create_at: new Date(),
+        updated_at: new Date(),
+    }
+    return response.end(JSON.stringify(ticket))
 }
