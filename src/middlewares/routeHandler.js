@@ -1,16 +1,26 @@
 import { routes } from "../routes/index.js";
 import { Database } from "../database/database.js";
+import { extractQueryParams } from "../utils/extractQueryParams.js";
 
-const database = new Database()
+const database = new Database();
 
 export function routeHandler(request, response) {
-    const route = routes.find((route) => {
-        return route.method === request.method && route.path.test(request.url)
-    });
+  const route = routes.find((route) => {
+    return route.method === request.method && route.path.test(request.url);
+  });
 
-    if (route) {
-        return route.controller({ request, response, database });
-    }
+  if (route) {
+    const routeParams = request.url.match(route.path);
 
-    return response.writeHead(404).end();
+    // Pega query string (já sem ?)
+    const query = routeParams?.groups?.query || "";
+    const queryParams = extractQueryParams(query);
+
+    console.log(queryParams); // só loga se tiver query
+
+    // Passa queryParams para o controller
+    return route.controller({ request, response, database, query: queryParams });
+  }
+
+  return response.writeHead(404).end();
 }
